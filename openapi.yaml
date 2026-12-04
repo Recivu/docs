@@ -2285,7 +2285,6 @@ components:
         - vat_number
         - company_name
         - company_address
-        - company_transmission_channel
         - company_contacts
       properties:
         vat_number:
@@ -2358,19 +2357,19 @@ components:
 
     CompanyTransmissionChannelRequest:
       type: object
-      oneOf:
-        - required: [sdi_code]
-        - required: [pec_address]
       properties:
         sdi_code:
           type: string
-          description: Company's SDI code. If foreign country put XXXXXXX
+          description: Company's SDI code (codice destinatario). If foreign country put XXXXXXX. Set to `0000000` when the company has neither an SDI code nor a PEC address.
           example: "KRRH6B9"
         pec_address:
           type: string
           description: Company's legal mail
           example: "postmaster@pec.recivu.com"
-      description: "One of the two options is required"
+      description: |
+        Where the company receives its electronic invoices. Optional: send the SDI code, the PEC address, both, or neither.
+        When you send neither (or omit the whole object), the company is stored with `sdi_code` `0000000`, and its invoices reach its cassetto fiscale on the Agenzia delle Entrate portal (and any channel the company registered there).
+        On `PUT /company/{id}` the object replaces the stored channel, so omitting it sets `0000000` too.
 
     CompanyContactsRequest:
       type: object
@@ -2572,7 +2571,6 @@ components:
       required:
         - company_name
         - company_address
-        - company_transmission_channel
         - company_contacts
       properties:
         company_name:
