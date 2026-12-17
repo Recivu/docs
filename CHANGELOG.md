@@ -15,6 +15,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 
   - `GET /company/{id}/vehicles` lists the vehicles of a company, most recently created first (`{"vehicles": [...]}`, empty when none).
 - `PATCH /receipt` assigns, changes or removes (`vehicle_id: null`) the vehicle of a receipt. It is allowed only within **24 hours** of the receipt's creation (otherwise `409`), only while the receipt's invoice has **not been requested yet** and the receipt is not converted, discarded or lost (otherwise `409`, with the message `The receipt's vehicle can no longer be assigned, changed or removed: its invoice has already been requested, or the receipt is converted, discarded or lost`; the plate is needed to emit the invoice) only with a vehicle of the receipt's company (otherwise `422`) and only on a **fuel or motorway** receipt (any other category, or a receipt without one, returns `422` with the message `A vehicle can only be assigned to fuel or motorway receipts`; this check wins over the `409`s, and removing the vehicle is allowed whatever the category); the receipt is left unchanged on any error. Callers that don't use these endpoints see no change in behavior.
 
+### Changed
+
+- **BREAKING:** `DELETE /company/{id}` also deletes all the employees of the company. You no longer need to delete them one by one with `DELETE /employee/{id}`.
+- **BREAKING:** `POST /receipt` returns `404` when the company or the employee is deleted (`Company not found` or `Employee not found`). No receipt is created. Receipts submitted before the deletion keep being processed.
+- **BREAKING:** `POST /employee` returns `404` (`Company not found`) when the company is deleted. The `404` for an unknown company, already returned, is now documented.
+
 ## [3.4.0] - 2026-09-19
 
 ### Added
