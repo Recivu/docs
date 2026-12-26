@@ -137,7 +137,7 @@ paths:
               # x-recivu-signature header, not by an API key.
               security: []
               description: |
-                Sent to the company's registered webhook URL when the status of a receipt conversion request changes. Fired for four events: `receipt.conversion.completed` (invoice issued — carries `recovered_vat`, `merchant_name`, and `merchant_vat`), `receipt.conversion.failed` (the conversion cannot complete and no invoice will be issued — fired when the receipt is archived, e.g. it was illegible or is not a fiscal receipt, when the negotiation with the merchant is unsuccessful, when the receipt is past the 12-day deadline for issuing an electronic invoice, or when the merchant is excluded from conversion; the reason is in `error`; delivered at most once per receipt), `receipt.conversion.reverted` (credit note issued after partner rejection of a delivered receipt), and `receipt.conversion.duplicate` (the submitted receipt matched an already-converted one — carries the **original** receipt's `receipt_id`, `merchant_name`, and `merchant_vat`; delivered at most once, and replacing the `failed` event previously used for duplicates).
+                Sent to the company's registered webhook URL when the status of a receipt conversion request changes. Fired for four events: `receipt.conversion.completed` (invoice issued — carries `recovered_vat`, `merchant_name`, and `merchant_vat`), `receipt.conversion.failed` (the conversion cannot complete and no invoice will be issued — fired when the receipt is archived, e.g. it was illegible or is not a fiscal receipt, when the negotiation with the merchant is unsuccessful, when the receipt is past the 12-day deadline for issuing an electronic invoice, or when the merchant is excluded from conversion; the reason is in `error`; delivered at most once per receipt), `receipt.conversion.reverted` (credit note issued after partner rejection of a delivered receipt), and `receipt.conversion.duplicate` (the submitted receipt matched an already-converted one — carries the **original** receipt's `receipt_id`, `merchant_name`, and `merchant_vat`, plus the id of the submission recognised as a duplicate in `duplicate_receipt_id`; delivered at most once, and replacing the `failed` event previously used for duplicates).
 
                 ### Signature verification
 
@@ -203,6 +203,18 @@ paths:
                           error: ""
                           recovered_vat: 0
                           timestamp: "2024-08-22T16:10:00Z"
+                      conversionDuplicate:
+                        summary: Receipt already submitted
+                        value:
+                          event: "receipt.conversion.duplicate"
+                          receipt_id: "rcp_abc123def"
+                          duplicate_receipt_id: "rcp_xyz789ghi"
+                          status: "duplicate"
+                          error: "Documento duplicato. numero_documento: 0001-0123, partita_iva: IT98765432109, già presente il 2024-08-22 14:30:00"
+                          recovered_vat: 0
+                          timestamp: "2024-08-22T16:20:00Z"
+                          merchant_name: "Supermarket ABC S.r.l."
+                          merchant_vat: "IT98765432109"
               responses:
                 "2XX":
                   description: Webhook received. Any status below `400` acknowledges the delivery; the body is ignored.
@@ -1721,7 +1733,7 @@ components:
             - failed
             - reverted
             - duplicate
-          description: Which webhook event to fire. `duplicate` fires a single `receipt.conversion.duplicate` event and ignores `count` (a duplicate is always a single notification).
+          description: Which webhook event to fire. `duplicate` fires a single `receipt.conversion.duplicate` event and ignores `count` (a duplicate is always a single notification); its `receipt_id` and `duplicate_receipt_id` are both the id of the triggered receipt.
           example: "completed"
         count:
           type: integer
@@ -2911,7 +2923,7 @@ components:
             The type of event that triggered the webhook. `receipt.conversion.duplicate`
             is delivered at most once when a resubmission matched an already-converted
             receipt; its `receipt_id`, `merchant_name`, and `merchant_vat` reference the
-            **original** receipt.
+            **original** receipt, and `duplicate_receipt_id` references the resubmission.
           enum:
             - receipt.conversion.completed
             - receipt.conversion.failed
@@ -2920,8 +2932,15 @@ components:
           example: "receipt.conversion.completed"
         receipt_id:
           type: string
-          description: The receipt ID of the conversion request
+          description: The receipt ID of the conversion request. On `receipt.conversion.duplicate` it is the id of the **original** receipt.
           example: "rcp_abc123def"
+        duplicate_receipt_id:
+          type: string
+          description: |
+            The id of the receipt you submitted that was recognised as a duplicate of `receipt_id`.
+            Present only on `receipt.conversion.duplicate` events. In the sandbox there is no
+            separate original, so it has the same value as `receipt_id`.
+          example: "rcp_xyz789ghi"
         status:
           type: string
           description: The new status of the conversion request
@@ -2933,12 +2952,13 @@ components:
         error:
           type: string
           description: |
-            Why the conversion failed, empty on every other event. Free text in English, for example
+            Why the conversion failed, empty on `completed` and `reverted` events. Free text in English, for example
             "Negotiation with the merchant was unsuccessful: no invoice will be issued for this receipt",
             "The receipt is past the 12-day deadline for issuing an electronic invoice",
             "The merchant is excluded from invoice conversion",
             "The document is a POS payment slip, not a fiscal receipt: it cannot be converted into an invoice",
-            or the reason staff gave when archiving the receipt. Treat it as a message to display, not a code to match on.
+            or the reason staff gave when archiving the receipt. On `receipt.conversion.duplicate` it is a short note in Italian
+            about the match. Treat it as a message to display, not a code to match on.
           example: ""
         recovered_vat:
           type: number
