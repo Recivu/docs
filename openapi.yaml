@@ -1446,7 +1446,7 @@ paths:
       summary: Get receipts for a period (Beta)
       security:
         - apiKeyAuth: []
-      description: "**Beta** — This endpoint is in beta and may change without notice.\n\nRetrieve all receipts submitted during a specified time period."
+      description: "**Beta** — This endpoint is in beta and may change without notice.\n\nRetrieve all receipts submitted during a specified time period, optionally only those of one company."
       operationId: getReceiptsReport
       parameters:
         - name: from
@@ -1465,6 +1465,14 @@ paths:
             format: date
           description: End date of the period (inclusive)
           example: "2024-08-31"
+        - name: company_id
+          in: query
+          required: false
+          schema:
+            type: string
+            format: uuid
+          description: Return only the receipts of this company. Omit it to get the receipts of all your companies. The company must belong to you, otherwise the call returns `404`.
+          example: "7c9e6679-7425-40de-944b-e07fc1f90ae7"
       responses:
         "200":
           description: Receipts report retrieved successfully
@@ -1489,12 +1497,26 @@ paths:
                   value:
                     error_code: 400
                     error_message: "Missing required query parameter: from"
+                invalidCompanyId:
+                  summary: company_id is not a UUID
+                  value:
+                    error_code: 400
+                    error_message: "'company_id' must be a valid UUID"
         "401":
           description: Unauthorized
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
+        "404":
+          description: The `company_id` does not exist or belongs to another partner
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+              example:
+                error_code: 404
+                error_message: Company not found
         "429":
           $ref: "#/components/responses/TooManyRequests"
         "500":
@@ -1511,7 +1533,7 @@ paths:
       summary: Get invoices for a period (Beta)
       security:
         - apiKeyAuth: []
-      description: "**Beta** — This endpoint is in beta and may change without notice.\n\nRetrieve all invoices generated during a specified time period."
+      description: "**Beta** — This endpoint is in beta and may change without notice.\n\nRetrieve all invoices generated during a specified time period, optionally only those of one company."
       operationId: getInvoicesReport
       parameters:
         - name: from
@@ -1530,6 +1552,14 @@ paths:
             format: date
           description: End date of the period (inclusive)
           example: "2024-08-31"
+        - name: company_id
+          in: query
+          required: false
+          schema:
+            type: string
+            format: uuid
+          description: Return only the invoices of this company. Omit it to get the invoices of all your companies. The company must belong to you, otherwise the call returns `404`.
+          example: "7c9e6679-7425-40de-944b-e07fc1f90ae7"
       responses:
         "200":
           description: Invoices report retrieved successfully
@@ -1554,12 +1584,26 @@ paths:
                   value:
                     error_code: 400
                     error_message: "Missing required query parameter: from"
+                invalidCompanyId:
+                  summary: company_id is not a UUID
+                  value:
+                    error_code: 400
+                    error_message: "'company_id' must be a valid UUID"
         "401":
           description: Unauthorized
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
+        "404":
+          description: The `company_id` does not exist or belongs to another partner
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+              example:
+                error_code: 404
+                error_message: Company not found
         "429":
           $ref: "#/components/responses/TooManyRequests"
         "500":
