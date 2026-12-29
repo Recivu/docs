@@ -14,12 +14,15 @@ When the status of a receipt changes, Recivu sends a `POST` request to the compa
 | `receipt.conversion.reverted` | `completed` | A credit note cancelled the invoice, after you rejected a delivered receipt. |
 | `receipt.conversion.duplicate` | `duplicate` | The receipt matched one already converted. `receipt_id`, `merchant_name` and `merchant_vat` refer to the **original** receipt. `duplicate_receipt_id` is the id of the submission recognised as a duplicate. |
 
+Every event also carries `external_id`, your own id for the receipt in `receipt_id`, if you sent one with `POST /receipt`. A `duplicate` event adds `duplicate_external_id`, your own id for the receipt in `duplicate_receipt_id`. Both fields are omitted when you sent no id for that receipt.
+
 `failed` and `duplicate` are delivered at most once per receipt. `error` is plain English meant to be shown to people: do not match on its text.
 
 ```json Example payload
 {
   "event": "receipt.conversion.completed",
   "receipt_id": "rcp_abc123def",
+  "external_id": "expense_8f31",
   "status": "completed",
   "error": "",
   "recovered_vat": 3.41,

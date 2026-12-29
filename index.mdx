@@ -29,6 +29,12 @@ The Recivu API lets expense management platforms send the fiscal receipts (_scon
   </Step>
 </Steps>
 
+## Use your own ids
+
+Companies, employees and receipts accept an optional `external_id`: the id they have in your systems. Send it when you create them, and Recivu returns it in `GET /company/{id}`, `GET /receipts/{id}`, the reports and the webhooks. You can add or change it later on a company or an employee with a `PUT`.
+
+It is a reference only. Recivu does not check that it is unique, and you still use Recivu ids to call the API.
+
 ## Start here
 
 <CardGroup cols={2}>
