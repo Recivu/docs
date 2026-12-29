@@ -31,6 +31,7 @@ The callback is signed and delivered to the company's `webhook_url` exactly like
 - `event` picks the outcome: `completed`, `failed`, `reverted` or `duplicate`.
 - `count: 2` sends the same event twice, to test that your handler is idempotent.
 - Fire `completed` and then `reverted` on the same receipt to test a credit note.
+- `duplicate` sends the triggered receipt's id in both `receipt_id` and `duplicate_receipt_id`, because the sandbox has no separate original. In production the two ids are different.
 
 Sandbox `receipt.conversion.completed` callbacks carry mock `merchant_name`, `merchant_vat` and `recovered_vat` values.
 

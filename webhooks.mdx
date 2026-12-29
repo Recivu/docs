@@ -12,7 +12,7 @@ When the status of a receipt changes, Recivu sends a `POST` request to the compa
 | `receipt.conversion.completed` | `completed` | The invoice was issued. Carries `recovered_vat`, `merchant_name` and `merchant_vat`. |
 | `receipt.conversion.failed` | `failed` | No invoice will be issued: the receipt is illegible or not a fiscal receipt, the merchant refused, the 12-day deadline passed, or the merchant is excluded. The reason is in `error`. |
 | `receipt.conversion.reverted` | `completed` | A credit note cancelled the invoice, after you rejected a delivered receipt. |
-| `receipt.conversion.duplicate` | `duplicate` | The receipt matched one already converted. `receipt_id`, `merchant_name` and `merchant_vat` refer to the **original** receipt. |
+| `receipt.conversion.duplicate` | `duplicate` | The receipt matched one already converted. `receipt_id`, `merchant_name` and `merchant_vat` refer to the **original** receipt. `duplicate_receipt_id` is the id of the submission recognised as a duplicate. |
 
 `failed` and `duplicate` are delivered at most once per receipt. `error` is plain English meant to be shown to people: do not match on its text.
 
